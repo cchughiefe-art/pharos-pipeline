@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOID // PHAROS PIPELINE</title>
+    <style>
+        body { background: #0a0a0a; color: #00ffcc; font-family: monospace; padding: 20px; line-height: 1.6; }
+        header { border-bottom: 2px solid #00ffcc; margin-bottom: 30px; padding-bottom: 10px; }
+        .card { background: #111; border: 1px solid #333; padding: 20px; margin-bottom: 20px; border-radius: 5px; }
+        input { width: 100%; padding: 10px; margin: 10px 0; background: #000; border: 1px solid #00ffcc; color: #fff; box-sizing: border-box; }
+        button { background: #00ffcc; color: #000; padding: 12px; border: none; font-weight: bold; cursor: pointer; width: 100%; margin-top: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.8rem; }
+        th, td { border: 1px solid #333; padding: 8px; text-align: left; }
+        .status-pill { color: #000; background: #00ffcc; padding: 2px 5px; border-radius: 3px; font-size: 0.7rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>VOID // PHAROS PIPELINE</h1>
+        <p>RECRUITING 100 NODES FOR ATLANTIC TESTNET</p>
+    </header>
+
+    <div class="card">
+        <h3>JOIN THE PIPELINE</h3>
+        <input type="text" id="name" placeholder="Full Name">
+        <input type="text" id="handle" placeholder="X Handle (e.g. @heyits_void)">
+        <input type="text" id="wallet" placeholder="TopNod Wallet Address">
+        <button onclick="submitData()" id="subBtn">REGISTER NODE</button>
+    </div>
+
+    <div class="card">
+        <h3>LIVE LEADERBOARD</h3>
+        <div id="loading">Syncing with Google Database...</div>
+        <table id="leaderboard" style="display:none;">
+            <thead><tr><th>ID</th><th>HANDLE</th><th>STATUS</th></tr></thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbwwmH6D7bXYFqy47WyzNcfEMLqa-RgAMHf8A8d1hufJTtWijFdfhyYrrdLsiw-PrcTGQ/exec";
+
+        async function loadData() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                const tableBody = document.getElementById('tableBody');
+                tableBody.innerHTML = "";
+                
+                data.forEach((row, index) => {
+                    if(row[1] && row[1] !== "[Pending]") { 
+                        tableBody.innerHTML += `<tr><td>V${(index + 1).toString().padStart(3, '0')}</td><td>${row[2]}</td><td><span class="status-pill">${row[4]}</span></td></tr>`;
+                    }
+                });
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('leaderboard').style.display = 'table';
+            } catch (e) { console.error("Sync failed", e); }
+        }
+
+        async function submitData() {
+            const name = document.getElementById('name').value;
+            const handle = document.getElementById('handle').value;
+            const wallet = document.getElementById('wallet').value;
+            
+            if(!name || !handle || !wallet) return alert("Fill all fields");
+
+            const btn = document.getElementById('subBtn');
+            btn.innerText = "UPLOADING...";
+            btn.disabled = true;
+            
+            const formData = new FormData();
+            formData.append('name', name);
+            formData.append('handle', handle);
+            formData.append('wallet', wallet);
+
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: formData
+                });
+                alert("Registration sent! It may take a minute to appear.");
+                location.reload();
+            } catch (e) {
+                alert("Submission error. Try again.");
+                btn.innerText = "REGISTER NODE";
+                btn.disabled = false;
+            }
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
+
